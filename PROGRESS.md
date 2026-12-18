@@ -30,9 +30,10 @@
 - [x] assembleDebug on GitHub Actions (run 50378590539)
 
 ## E5 — Android 14 adaptation
-- [ ] Hidden API compatibility notes
-- [ ] Foreground service, scoped storage and exported checks
-- [ ] assembleDebug on GitHub Actions
+- [x] Hidden API compatibility notes
+- [x] Foreground service, scoped storage and exported checks
+- [x] assembleDebug on GitHub Actions (run 50379331791)
+- [ ] Device verification of hidden API and enforcing SELinux (requires Android 14 device)
 
 ## E6 — Tests and documentation
 - [ ] Test matrix

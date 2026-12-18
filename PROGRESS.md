@@ -20,9 +20,9 @@
 - [x] assembleDebug on GitHub Actions (run 50376809346)
 
 ## E3 — Multiprocess
-- [ ] Pool :p0..:p3
-- [ ] ClientProcessEntry
-- [ ] assembleDebug on GitHub Actions
+- [x] Pool :p0..:p3
+- [x] ClientProcessEntry
+- [x] assembleDebug on GitHub Actions (run 50378067088)
 
 ## E4 — DiagnosticMemory
 - [ ] Kotlin wrapper and callingUid check

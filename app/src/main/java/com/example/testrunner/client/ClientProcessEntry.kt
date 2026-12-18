@@ -1,5 +1,8 @@
 package com.example.testrunner.client
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import com.example.testrunner.R
@@ -43,7 +46,9 @@ open class ClientProcessEntry : StubActivity() {
         if (instanceReleased) return
         instanceReleased = true
         intent.getStringExtra(GuestLauncher.EXTRA_INSTANCE_ID)?.let { instanceId ->
-            ClientProcessPool.release(instanceId)
+            val releaseIntent = Intent(this, ClientProcessReleaseReceiver::class.java)
+                .putExtra(GuestLauncher.EXTRA_INSTANCE_ID, instanceId)
+            sendBroadcast(releaseIntent)
         }
     }
 
@@ -56,6 +61,14 @@ class ClientProcessEntryP1 : ClientProcessEntry()
 class ClientProcessEntryP2 : ClientProcessEntry()
 class ClientProcessEntryP3 : ClientProcessEntry()
 
+class ClientProcessReleaseReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        intent.getStringExtra(GuestLauncher.EXTRA_INSTANCE_ID)?.let { instanceId ->
+            ClientProcessPool.release(instanceId)
+        }
+    }
+}
+
 object ClientProcessPool {
     val processNames: List<String> = listOf(":p0", ":p1", ":p2", ":p3")
 
@@ -63,7 +76,7 @@ object ClientProcessPool {
 
     private val allocations = mutableMapOf<String, Allocation>()
 
-    // MVP: упрощено, в полной версии — сохранение распределения в server process.
+    // MVP: упрощено, в полной версии — central lease registry in server process.
     @Synchronized
     fun acquire(instanceId: String): String {
         require(instanceId.isNotBlank()) { "Instance id must not be blank" }

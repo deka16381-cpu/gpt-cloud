@@ -54,6 +54,10 @@
             android:process=":p3"
             android:taskAffinity="" />
 
+        <receiver
+            android:name=".client.ClientProcessReleaseReceiver"
+            android:exported="false" />
+
         <service
             android:name=".DaemonService"
             android:exported="false"

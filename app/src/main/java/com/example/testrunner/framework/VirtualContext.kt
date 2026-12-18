@@ -9,8 +9,14 @@ class VirtualContext(
     private val meta: PackageMeta
 ) : ContextWrapper(base) {
 
+    private val hostContext: Context = base.applicationContext
+
     val instance: PackageMeta
         get() = meta
+
+    fun createActivityManagerProxy(): Any = VActivityManager(hostContext, meta).createProxy()
+
+    fun createPackageManagerProxy(): Any = VPackageManager(meta).createProxy()
 
     override fun getFilesDir(): File = ensureDirectory(File(meta.dataFile, "files"))
 

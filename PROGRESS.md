@@ -8,25 +8,33 @@
 - [x] GuestLauncher + DexClassLoader
 - [x] DaemonService + minimal manifest
 - [x] CMake + native_bridge
-- [ ] assembleDebug on GitHub Actions (waiting for first run)
+- [x] assembleDebug on GitHub Actions (run 50376209041)
 - [ ] Device validation on Android 14 (requires a device)
+
+> E1 limitation: loading the guest Activity class is implemented; replacing the current
+> stub Activity through EXECUTE_TRANSACTION is not implemented yet. No root or SELinux bypass.
 
 ## E2 — Proxy AMS/PMS
 - [ ] VActivityManager
 - [ ] VPackageManager
+- [ ] assembleDebug on GitHub Actions
 
 ## E3 — Multiprocess
 - [ ] Pool :p0..:p3
 - [ ] ClientProcessEntry
+- [ ] assembleDebug on GitHub Actions
 
 ## E4 — DiagnosticMemory
 - [ ] Kotlin wrapper and callingUid check
 - [ ] Child-process read test
+- [ ] assembleDebug on GitHub Actions
 
 ## E5 — Android 14 adaptation
 - [ ] Hidden API compatibility notes
 - [ ] Foreground service, scoped storage and exported checks
+- [ ] assembleDebug on GitHub Actions
 
 ## E6 — Tests and documentation
 - [ ] Test matrix
 - [ ] Code provenance report
+- [ ] Final assembleDebug on GitHub Actions

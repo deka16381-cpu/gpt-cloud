@@ -1,5 +1,14 @@
 # PROGRESS
 
+## Fixes — launcher and reliability
+- [x] Launcher icon and adaptive icon resources
+- [x] Restore launch availability after Activity recreation
+- [x] Launch the selected guest immediately after SAF installation
+- [x] Prevent daemon failure from blocking guest launch
+- [x] Harden metadata and virtual path validation
+- [x] assembleDebug on GitHub Actions (run 50389835863)
+- [ ] Device verification of launcher visibility and immediate launch (requires a device)
+
 ## E1 — MVP
 - [x] Gradle project skeleton
 - [x] HostActivity + Installer (SAF)

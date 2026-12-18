@@ -15,6 +15,10 @@ APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
 GitHub Actions выполняет ту же сборку на push и pull request и прикладывает APK к успешному запуску.
 Номера успешных runs для этапов записаны в `PROGRESS.md`.
 
+Приложение имеет launcher icon и `MAIN/LAUNCHER` activity, поэтому появляется в общем списке приложений.
+После успешного SAF install выбранный guest запускается автоматически; кнопку запуска можно использовать повторно,
+в том числе после пересоздания HostActivity.
+
 ## Архитектура
 
 - `HostActivity` и `Installer`: SAF `ACTION_OPEN_DOCUMENT`, копирование APK и метаданные в Virtual Space.

@@ -1,0 +1,43 @@
+package com.example.testrunner.framework
+
+import android.content.Context
+import android.content.ContextWrapper
+import java.io.File
+
+class VirtualContext(
+    base: Context,
+    private val meta: PackageMeta
+) : ContextWrapper(base) {
+
+    val instance: PackageMeta
+        get() = meta
+
+    override fun getFilesDir(): File = ensureDirectory(File(meta.dataFile, "files"))
+
+    override fun getCacheDir(): File = ensureDirectory(File(meta.dataFile, "cache"))
+
+    override fun getDatabasePath(name: String): File {
+        val database = File(File(getFilesDir(), "databases"), name)
+        ensureDirectory(database.parentFile)
+        return database
+    }
+
+    override fun getSharedPreferencesPath(name: String): File {
+        val preferences = File(File(getFilesDir(), "shared_prefs"), "$name.xml")
+        ensureDirectory(preferences.parentFile)
+        return preferences
+    }
+
+    override fun getDir(name: String, mode: Int): File =
+        ensureDirectory(File(getFilesDir(), "app_$name"))
+
+    override fun getPackageName(): String = meta.packageName
+
+    private fun ensureDirectory(directory: File?): File {
+        requireNotNull(directory) { "Virtual path has no parent directory" }
+        if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
+            throw IllegalStateException("Cannot create virtual directory ${directory.absolutePath}")
+        }
+        return directory
+    }
+}

@@ -25,9 +25,9 @@
 - [x] assembleDebug on GitHub Actions (run 50378067088)
 
 ## E4 — DiagnosticMemory
-- [ ] Kotlin wrapper and callingUid check
-- [ ] Child-process read test
-- [ ] assembleDebug on GitHub Actions
+- [x] Kotlin wrapper and callingUid check
+- [ ] Child-process read test (requires adb/Android device)
+- [x] assembleDebug on GitHub Actions (run 50378590539)
 
 ## E5 — Android 14 adaptation
 - [ ] Hidden API compatibility notes

@@ -34,7 +34,6 @@ data class PackageMeta(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             versionCodeLong = this@PackageMeta.versionCode
         } else {
-            @Suppress("DEPRECATION")
             versionCode = this@PackageMeta.versionCode.toInt()
         }
         applicationInfo = ApplicationInfo().apply {

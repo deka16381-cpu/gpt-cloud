@@ -34,10 +34,10 @@ class VirtualContext(
     override fun getPackageName(): String = meta.packageName
 
     private fun ensureDirectory(directory: File?): File {
-        requireNotNull(directory) { "Virtual path has no parent directory" }
-        if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
-            throw IllegalStateException("Cannot create virtual directory ${directory.absolutePath}")
+        val validDirectory = requireNotNull(directory) { "Virtual path has no parent directory" }
+        if (!validDirectory.isDirectory && !validDirectory.mkdirs() && !validDirectory.isDirectory) {
+            throw IllegalStateException("Cannot create virtual directory ${validDirectory.absolutePath}")
         }
-        return directory
+        return validDirectory
     }
 }

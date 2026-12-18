@@ -30,16 +30,16 @@ open class ClientProcessEntry : StubActivity() {
                 R.string.guest_load_failed,
                 error.message ?: error.javaClass.simpleName
             )
-            releaseInstance()
+            releasePoolInstance()
         }
     }
 
     override fun onDestroy() {
-        releaseInstance()
+        releasePoolInstance()
         super.onDestroy()
     }
 
-    private fun releaseInstance() {
+    private fun releasePoolInstance() {
         if (instanceReleased) return
         instanceReleased = true
         intent.getStringExtra(GuestLauncher.EXTRA_INSTANCE_ID)?.let { instanceId ->
@@ -63,6 +63,7 @@ object ClientProcessPool {
 
     private val allocations = mutableMapOf<String, Allocation>()
 
+    // MVP: упрощено, в полной версии — сохранение распределения в server process.
     @Synchronized
     fun acquire(instanceId: String): String {
         require(instanceId.isNotBlank()) { "Instance id must not be blank" }

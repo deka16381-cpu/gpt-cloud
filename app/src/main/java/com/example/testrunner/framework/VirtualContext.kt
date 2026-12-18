@@ -22,7 +22,8 @@ class VirtualContext(
         return database
     }
 
-    override fun getSharedPreferencesPath(name: String): File {
+    // MVP: упрощено, в полной версии — hidden API compatibility для переопределения ContextImpl.
+    fun getSharedPreferencesPath(name: String): File {
         val preferences = File(File(getFilesDir(), "shared_prefs"), "$name.xml")
         ensureDirectory(preferences.parentFile)
         return preferences

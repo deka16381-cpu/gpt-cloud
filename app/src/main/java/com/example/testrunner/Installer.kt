@@ -37,7 +37,7 @@ class Installer(private val context: Context) {
                 instanceId = instanceId,
                 packageName = packageName,
                 versionName = packageInfo.versionName,
-                versionCode = versionCode(packageInfo),
+                versionCode = PackageMeta.readVersionCode(packageInfo),
                 apkPath = apkFile.absolutePath,
                 dataDir = dataDirectory.absolutePath
             )
@@ -89,15 +89,6 @@ class Installer(private val context: Context) {
                 PackageManager.GET_ACTIVITIES
             )
         }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun versionCode(packageInfo: PackageInfo): Long = if (
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-    ) {
-        packageInfo.versionCodeLong
-    } else {
-        packageInfo.versionCode.toLong()
     }
 
     private fun save(metadata: PackageMeta) {

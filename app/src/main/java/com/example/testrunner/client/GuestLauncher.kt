@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.DexClassLoader
+import dalvik.system.DexClassLoader
 import com.example.testrunner.Installer
 import com.example.testrunner.framework.PackageMeta
 import com.example.testrunner.framework.StubActivity0

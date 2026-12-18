@@ -6,15 +6,17 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
-import dalvik.system.DexClassLoader
 import com.example.testrunner.Installer
 import com.example.testrunner.framework.PackageMeta
-import com.example.testrunner.framework.StubActivity0
 import com.example.testrunner.framework.VirtualContext
+import dalvik.system.DexClassLoader
 import java.io.File
 
 class GuestLauncher(private val context: Context) {
     private val applicationContext = context.applicationContext
+
+    var lastProcessName: String? = null
+        private set
 
     fun launch(instanceId: String): VirtualContext {
         val metadata = Installer(applicationContext).find(instanceId)
@@ -28,12 +30,27 @@ class GuestLauncher(private val context: Context) {
             ?: throw IllegalArgumentException("APK ${metadata.packageName} has no launch activity")
         loadGuestActivity(metadata, targetClass)
 
-        val intent = Intent(applicationContext, StubActivity0::class.java).apply {
-            putExtra(EXTRA_INSTANCE_ID, metadata.instanceId)
-            putExtra(EXTRA_TARGET_CLASS, targetClass)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val processName = ClientProcessPool.acquire(metadata.instanceId)
+        try {
+            val entryClass = when (processName) {
+                ":p0" -> ClientProcessEntry::class.java
+                ":p1" -> ClientProcessEntryP1::class.java
+                ":p2" -> ClientProcessEntryP2::class.java
+                ":p3" -> ClientProcessEntryP3::class.java
+                else -> throw IllegalStateException("Unknown client process $processName")
+            }
+            val intent = Intent(applicationContext, entryClass).apply {
+                putExtra(EXTRA_INSTANCE_ID, metadata.instanceId)
+                putExtra(EXTRA_TARGET_CLASS, targetClass)
+                putExtra(EXTRA_PROCESS_NAME, processName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            applicationContext.startActivity(intent)
+            lastProcessName = processName
+        } catch (error: Exception) {
+            ClientProcessPool.release(metadata.instanceId)
+            throw error
         }
-        applicationContext.startActivity(intent)
         return virtualContext
     }
 

@@ -68,8 +68,13 @@ class HostActivity : AppCompatActivity() {
     private fun launch(instanceId: String, launchButton: Button) {
         try {
             DaemonService.start(this)
-            GuestLauncher(this).launch(instanceId)
-            statusView.text = getString(R.string.launching, instanceId)
+            val launcher = GuestLauncher(this)
+            launcher.launch(instanceId)
+            statusView.text = getString(
+                R.string.launching,
+                instanceId,
+                launcher.lastProcessName ?: ":pN"
+            )
             launchButton.isEnabled = true
         } catch (error: Exception) {
             Log.e(TAG, "Guest launch failed", error)

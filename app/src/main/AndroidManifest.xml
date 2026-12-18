@@ -29,6 +29,31 @@
             android:process=":p0"
             android:taskAffinity="" />
 
+        <activity
+            android:name=".client.ClientProcessEntry"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":p0"
+            android:taskAffinity="" />
+        <activity
+            android:name=".client.ClientProcessEntryP1"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":p1"
+            android:taskAffinity="" />
+        <activity
+            android:name=".client.ClientProcessEntryP2"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":p2"
+            android:taskAffinity="" />
+        <activity
+            android:name=".client.ClientProcessEntryP3"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":p3"
+            android:taskAffinity="" />
+
         <service
             android:name=".DaemonService"
             android:exported="false"

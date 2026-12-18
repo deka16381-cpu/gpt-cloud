@@ -39,7 +39,7 @@
 - [x] Test matrix in README
 - [x] Code provenance report in README
 - [x] Static container-name scan
-- [ ] Final assembleDebug on GitHub Actions
+- [x] Final assembleDebug on GitHub Actions (run 50380324171)
 - [ ] Device acceptance matrix (requires an Android 14 device)
 
 > E6 implementation and documentation are complete. Device acceptance items remain explicitly open;

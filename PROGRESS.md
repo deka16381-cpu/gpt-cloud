@@ -36,6 +36,11 @@
 - [ ] Device verification of hidden API and enforcing SELinux (requires Android 14 device)
 
 ## E6 — Tests and documentation
-- [ ] Test matrix
-- [ ] Code provenance report
+- [x] Test matrix in README
+- [x] Code provenance report in README
+- [x] Static container-name scan
 - [ ] Final assembleDebug on GitHub Actions
+- [ ] Device acceptance matrix (requires an Android 14 device)
+
+> E6 implementation and documentation are complete. Device acceptance items remain explicitly open;
+> no device, root, or SELinux-bypass claim is made without a device run.

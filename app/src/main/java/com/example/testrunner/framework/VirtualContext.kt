@@ -42,7 +42,7 @@ class VirtualContext(
 
     override fun getDir(name: String, mode: Int): File {
         requireSimpleName(name)
-        return ensureDirectory(resolveChild(File(getFilesDir()), "app_$name"))
+        return ensureDirectory(resolveChild(getFilesDir(), "app_$name"))
     }
 
     override fun getPackageName(): String = meta.packageName

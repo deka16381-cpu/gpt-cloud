@@ -27,23 +27,27 @@ class VirtualContext(
     override fun getExternalCacheDir(): File = externalDirectory("external_cache", null)
 
     override fun getDatabasePath(name: String): File {
-        val database = File(File(getFilesDir(), "databases"), name)
+        val database = resolveChild(File(getFilesDir(), "databases"), name)
         ensureDirectory(database.parentFile)
         return database
     }
 
     // MVP: упрощено, в полной версии — hidden API compatibility для переопределения ContextImpl.
     fun getSharedPreferencesPath(name: String): File {
-        val preferences = File(File(getFilesDir(), "shared_prefs"), "$name.xml")
+        requireSimpleName(name)
+        val preferences = resolveChild(File(getFilesDir(), "shared_prefs"), "$name.xml")
         ensureDirectory(preferences.parentFile)
         return preferences
     }
 
-    override fun getDir(name: String, mode: Int): File =
-        ensureDirectory(File(getFilesDir(), "app_$name"))
+    override fun getDir(name: String, mode: Int): File {
+        requireSimpleName(name)
+        return ensureDirectory(resolveChild(File(getFilesDir()), "app_$name"))
+    }
 
     override fun getPackageName(): String = meta.packageName
 
+    // MVP: упрощено, в полной версии — GOT/PLT hooks for open/openat/fopen/stat/access.
     fun redirectPath(path: String): File {
         val guestRoot = listOf(
             "/data/data/${meta.packageName}",
@@ -74,13 +78,27 @@ class VirtualContext(
     private fun externalDirectory(kind: String, type: String?): File {
         val parent = ensureDirectory(File(meta.dataFile, kind))
         if (type.isNullOrEmpty()) return parent
-        require(!type.contains("/") && !type.contains("..") && type != ".") {
-            "Invalid external directory type"
-        }
-        return ensureDirectory(File(parent, type))
+        return ensureDirectory(resolveChild(parent, type))
     }
 
-    // MVP: упрощено, в полной версии — GOT/PLT hooks for open/openat/fopen/stat/access.
+    private fun resolveChild(parent: File, name: String): File {
+        requireSimpleName(name)
+        val canonicalParent = parent.canonicalFile
+        val child = File(canonicalParent, name).canonicalFile
+        if (child != canonicalParent &&
+            !child.path.startsWith(canonicalParent.path + File.separator)
+        ) {
+            throw SecurityException("Virtual child path escapes its root")
+        }
+        return child
+    }
+
+    private fun requireSimpleName(name: String) {
+        require(
+            name.isNotBlank() && name != "." && name != ".." && !name.contains('/')
+        ) { "Invalid virtual path name" }
+    }
+
     private fun ensureDirectory(directory: File?): File {
         val validDirectory = requireNotNull(directory) { "Virtual path has no parent directory" }
         if (!validDirectory.isDirectory && !validDirectory.mkdirs() && !validDirectory.isDirectory) {

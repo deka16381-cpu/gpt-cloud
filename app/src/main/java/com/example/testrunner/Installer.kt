@@ -21,6 +21,7 @@ class Installer(private val context: Context) {
         val apkFile = File(apkDirectory, "$instanceId.apk")
         val input = applicationContext.contentResolver.openInputStream(uri)
             ?: throw IOException("Content resolver returned no stream for $uri")
+        var dataDirectory: File? = null
 
         try {
             input.use { source ->
@@ -30,7 +31,7 @@ class Installer(private val context: Context) {
                 ?: throw IOException("APK manifest could not be parsed")
             val packageName = packageInfo.packageName
                 ?: throw IOException("APK manifest has no package name")
-            val dataDirectory = ensureDirectory(File(virtualRoot, "data/$instanceId"))
+            dataDirectory = ensureDirectory(File(virtualRoot, "data/$instanceId"))
             val metadata = PackageMeta(
                 instanceId = instanceId,
                 packageName = packageName,
@@ -43,44 +44,68 @@ class Installer(private val context: Context) {
             return metadata
         } catch (error: Throwable) {
             apkFile.delete()
+            dataDirectory?.deleteRecursively()
             throw error
         }
     }
 
     fun find(instanceId: String): PackageMeta? {
+        if (!isValidInstanceId(instanceId)) return null
         val metadataFile = File(ensureDirectory(File(virtualRoot, "instances")), "$instanceId.json")
         if (!metadataFile.isFile) return null
-        return try {
-            PackageMeta.fromJson(JSONObject(metadataFile.readText()))
-        } catch (error: Exception) {
-            Log.w(TAG, "Cannot read metadata ${metadataFile.name}", error)
-            null
-        }
+        return readMetadata(metadataFile)
     }
 
     fun listInstalled(): List<PackageMeta> {
         val directory = File(virtualRoot, "instances")
         val files = directory.listFiles { file -> file.isFile && file.extension == "json" }
-            ?.sortedBy { it.name }
+            ?.sortedByDescending { it.lastModified() }
             .orEmpty()
-        return files.mapNotNull { file ->
-            try {
-                PackageMeta.fromJson(JSONObject(file.readText()))
-            } catch (error: Exception) {
-                Log.w(TAG, "Ignoring invalid metadata ${file.name}", error)
-                null
+        return files.mapNotNull { readMetadata(it) }
+    }
+
+    private fun readMetadata(file: File): PackageMeta? {
+        return try {
+            val metadata = PackageMeta.fromJson(JSONObject(file.readText()))
+            if (!isValidInstanceId(metadata.instanceId)) {
+                Log.w(TAG, "Ignoring metadata with invalid instance id ${file.name}")
+                return null
             }
+            val expectedApk = File(virtualRoot, "apks/${metadata.instanceId}.apk").canonicalFile
+            val expectedData = File(virtualRoot, "data/${metadata.instanceId}").canonicalFile
+            if (metadata.apkFile.canonicalFile != expectedApk ||
+                metadata.dataFile.canonicalFile != expectedData
+            ) {
+                Log.w(TAG, "Ignoring metadata with paths outside Virtual Space ${file.name}")
+                return null
+            }
+            metadata
+        } catch (error: Exception) {
+            Log.w(TAG, "Ignoring invalid metadata ${file.name}", error)
+            null
         }
     }
 
+    private fun isValidInstanceId(instanceId: String): Boolean = try {
+        UUID.fromString(instanceId).toString() == instanceId.lowercase()
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+
     private fun save(metadata: PackageMeta) {
+        require(isValidInstanceId(metadata.instanceId)) { "Invalid instance id" }
         val directory = ensureDirectory(File(virtualRoot, "instances"))
         val destination = File(directory, "${metadata.instanceId}.json")
         val temporary = File(directory, "${metadata.instanceId}.tmp")
-        temporary.writeText(metadata.toJson().toString())
-        if (!temporary.renameTo(destination) && !destination.delete()) {
+        try {
+            temporary.writeText(metadata.toJson().toString())
+            if (destination.exists()) throw IOException("Metadata already exists: ${destination.name}")
+            if (!temporary.renameTo(destination)) {
+                throw IOException("Cannot commit metadata ${destination.name}")
+            }
+        } catch (error: Throwable) {
             temporary.delete()
-            throw IOException("Cannot commit metadata ${destination.name}")
+            throw error
         }
     }
 

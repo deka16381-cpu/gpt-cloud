@@ -23,6 +23,7 @@ class GuestLauncher(private val context: Context) {
     }
 
     fun launch(metadata: PackageMeta): VirtualContext {
+        lastProcessName = null
         val virtualContext = VirtualContext(applicationContext, metadata)
         val targetClass = findLaunchActivity(metadata)
             ?: throw IllegalArgumentException("APK ${metadata.packageName} has no launch activity")
@@ -63,7 +64,9 @@ class GuestLauncher(private val context: Context) {
         virtualContext: VirtualContext = VirtualContext(applicationContext, metadata)
     ): DexClassLoader {
         val optimizedDirectory = File(virtualContext.getFilesDir(), "guest_dex")
-        if (!optimizedDirectory.isDirectory && !optimizedDirectory.mkdirs()) {
+        if (!optimizedDirectory.isDirectory && !optimizedDirectory.mkdirs() &&
+            !optimizedDirectory.isDirectory
+        ) {
             throw IllegalStateException("Cannot create ${optimizedDirectory.absolutePath}")
         }
         return DexClassLoader(

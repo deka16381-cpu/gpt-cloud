@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TestRunner</string>
+    <string name="host_title">Isolated APK test runner</string>
+    <string name="host_ready">Choose an APK to install it in Virtual Space.</string>
+    <string name="install_apk">Install APK</string>
+    <string name="launch_apk">Launch in isolated process</string>
+    <string name="installing">Installing APK…</string>
+    <string name="installed">Installed %1$s in %2$s</string>
+    <string name="launching">Starting %1$s in %2$s</string>
+    <string name="operation_failed">Operation failed: %1$s</string>
+    <string name="stub_activity_title">Guest process stub</string>
+    <string name="guest_class_loaded">Guest activity class loaded: %1$s</string>
+    <string name="guest_load_failed">Could not load guest activity: %1$s</string>
+    <string name="daemon_running">Isolated test processes are available</string>
+</resources>

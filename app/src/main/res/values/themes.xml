@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TestRunner" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#375A7F</item>
+        <item name="colorPrimaryVariant">#1F3A56</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#1F3A56</item>
+    </style>
+</resources>

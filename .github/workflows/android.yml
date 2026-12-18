@@ -26,7 +26,17 @@ jobs:
           sdkmanager --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
 
       - name: Assemble debug APK
-        run: ./gradlew --no-daemon assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assembleDebug --stacktrace 2>&1 | tee gradle-build.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testrunner-build-log
+          path: gradle-build.log
+          if-no-files-found: warn
 
       - name: Upload debug APK
         if: success()

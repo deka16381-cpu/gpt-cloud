@@ -30,6 +30,18 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon assembleDebug --stacktrace 2>&1 | tee gradle-build.log
 
+      - name: Report Gradle errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('gradle-build.log')
+          if path.exists():
+              lines = path.read_text(errors='replace').splitlines()[-120:]
+              message = '\n'.join(lines).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::error title=Gradle output::' + message)
+          PY
+
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4

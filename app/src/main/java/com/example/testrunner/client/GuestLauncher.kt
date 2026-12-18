@@ -3,10 +3,8 @@ package com.example.testrunner.client
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
-import android.os.Build
 import com.example.testrunner.Installer
+import com.example.testrunner.framework.PackageManagerCompat
 import com.example.testrunner.framework.PackageMeta
 import com.example.testrunner.framework.VirtualContext
 import dalvik.system.DexClassLoader
@@ -90,25 +88,11 @@ class GuestLauncher(private val context: Context) {
     }
 
     private fun findLaunchActivity(metadata: PackageMeta): String? {
-        val packageInfo = readPackageInfo(metadata.apkPath) ?: return null
+        val packageInfo = PackageManagerCompat.readArchive(applicationContext, metadata.apkPath)
+            ?: return null
         // MVP: упрощено, в полной версии — выбор LAUNCHER activity по intent-filter и split manifest.
         val activity = packageInfo.activities?.firstOrNull { it.enabled } ?: return null
         return resolveClassName(metadata.packageName, activity.name)
-    }
-
-    private fun readPackageInfo(apkPath: String): PackageInfo? {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            applicationContext.packageManager.getPackageArchiveInfo(
-                apkPath,
-                PackageManager.PackageInfoFlags.of(PackageManager.GET_ACTIVITIES.toLong())
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            applicationContext.packageManager.getPackageArchiveInfo(
-                apkPath,
-                PackageManager.GET_ACTIVITIES
-            )
-        }
     }
 
     private fun resolveClassName(packageName: String, className: String?): String? {

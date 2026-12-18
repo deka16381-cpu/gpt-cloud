@@ -8,7 +8,6 @@ class VirtualContext(
     base: Context,
     private val meta: PackageMeta
 ) : ContextWrapper(base) {
-
     private val hostContext: Context = base.applicationContext
 
     val instance: PackageMeta
@@ -21,6 +20,11 @@ class VirtualContext(
     override fun getFilesDir(): File = ensureDirectory(File(meta.dataFile, "files"))
 
     override fun getCacheDir(): File = ensureDirectory(File(meta.dataFile, "cache"))
+
+    override fun getExternalFilesDir(type: String?): File =
+        externalDirectory("external_files", type)
+
+    override fun getExternalCacheDir(): File = externalDirectory("external_cache", null)
 
     override fun getDatabasePath(name: String): File {
         val database = File(File(getFilesDir(), "databases"), name)
@@ -40,6 +44,43 @@ class VirtualContext(
 
     override fun getPackageName(): String = meta.packageName
 
+    fun redirectPath(path: String): File {
+        val guestRoot = listOf(
+            "/data/data/${meta.packageName}",
+            "/data/user/0/${meta.packageName}"
+        ).firstOrNull { pathMatches(path, it) }
+        val externalRoot = listOf("/sdcard", "/storage/emulated/0")
+            .firstOrNull { pathMatches(path, it) }
+        val (sourceRoot, targetRoot) = when {
+            guestRoot != null -> guestRoot to meta.dataFile
+            externalRoot != null -> externalRoot to File(meta.dataFile, "sdcard")
+            else -> return File(path).canonicalFile
+        }
+
+        val relative = path.substring(sourceRoot.length).trimStart('/')
+        val canonicalRoot = targetRoot.canonicalFile
+        val target = File(canonicalRoot, relative).canonicalFile
+        if (target != canonicalRoot &&
+            !target.path.startsWith(canonicalRoot.path + File.separator)
+        ) {
+            throw SecurityException("Virtual path escapes its instance root")
+        }
+        return target
+    }
+
+    private fun pathMatches(path: String, root: String): Boolean =
+        path == root || path.startsWith("$root/")
+
+    private fun externalDirectory(kind: String, type: String?): File {
+        val parent = ensureDirectory(File(meta.dataFile, kind))
+        if (type.isNullOrEmpty()) return parent
+        require(!type.contains("/") && !type.contains("..") && type != ".") {
+            "Invalid external directory type"
+        }
+        return ensureDirectory(File(parent, type))
+    }
+
+    // MVP: упрощено, в полной версии — GOT/PLT hooks for open/openat/fopen/stat/access.
     private fun ensureDirectory(directory: File?): File {
         val validDirectory = requireNotNull(directory) { "Virtual path has no parent directory" }
         if (!validDirectory.isDirectory && !validDirectory.mkdirs() && !validDirectory.isDirectory) {

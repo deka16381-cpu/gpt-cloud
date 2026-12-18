@@ -1,5 +1,9 @@
 package com.example.testrunner.framework
 
+import android.content.Context
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.os.Build
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
@@ -46,5 +50,24 @@ class VPackageManager(private val metadata: PackageMeta) {
         java.lang.Double.TYPE -> 0.0
         java.lang.Character.TYPE -> '\u0000'
         else -> null
+    }
+}
+
+object PackageManagerCompat {
+    fun readArchive(context: Context, apkPath: String): PackageInfo? {
+        // MVP: упрощено, в полной версии — PackageParser/ApplicationPackageManager compatibility
+        // через AndroidHiddenApiBypass; здесь используется только публичный archive API.
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageArchiveInfo(
+                apkPath,
+                PackageManager.PackageInfoFlags.of(PackageManager.GET_ACTIVITIES.toLong())
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageArchiveInfo(
+                apkPath,
+                PackageManager.GET_ACTIVITIES
+            )
+        }
     }
 }

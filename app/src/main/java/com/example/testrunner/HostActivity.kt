@@ -1,5 +1,7 @@
 package com.example.testrunner
 
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
@@ -27,6 +29,15 @@ class HostActivity : AppCompatActivity() {
         installer = Installer(this)
         statusView = findViewById(R.id.status_text)
         val launchButton = findViewById<Button>(R.id.launch_button)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATIONS
+            )
+        }
 
         findViewById<Button>(R.id.install_button).setOnClickListener {
             openDocument.launch(
@@ -90,5 +101,6 @@ class HostActivity : AppCompatActivity() {
 
     private companion object {
         const val TAG = "HostActivity"
+        const val REQUEST_NOTIFICATIONS = 4102
     }
 }

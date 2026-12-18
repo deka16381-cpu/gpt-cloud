@@ -1,11 +1,9 @@
 package com.example.testrunner
 
 import android.content.Context
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.util.Log
+import com.example.testrunner.framework.PackageManagerCompat
 import com.example.testrunner.framework.PackageMeta
 import org.json.JSONObject
 import java.io.File
@@ -28,7 +26,7 @@ class Installer(private val context: Context) {
             input.use { source ->
                 apkFile.outputStream().use { destination -> source.copyTo(destination) }
             }
-            val packageInfo = readPackageInfo(apkFile.absolutePath)
+            val packageInfo = PackageManagerCompat.readArchive(applicationContext, apkFile.absolutePath)
                 ?: throw IOException("APK manifest could not be parsed")
             val packageName = packageInfo.packageName
                 ?: throw IOException("APK manifest has no package name")
@@ -72,22 +70,6 @@ class Installer(private val context: Context) {
                 Log.w(TAG, "Ignoring invalid metadata ${file.name}", error)
                 null
             }
-        }
-    }
-
-    private fun readPackageInfo(apkPath: String): PackageInfo? {
-        // MVP: упрощено, в полной версии — собственный парсер манифеста с поддержкой split APK.
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            applicationContext.packageManager.getPackageArchiveInfo(
-                apkPath,
-                PackageManager.PackageInfoFlags.of(PackageManager.GET_ACTIVITIES.toLong())
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            applicationContext.packageManager.getPackageArchiveInfo(
-                apkPath,
-                PackageManager.GET_ACTIVITIES
-            )
         }
     }
 

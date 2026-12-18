@@ -15,9 +15,9 @@
 > stub Activity through EXECUTE_TRANSACTION is not implemented yet. No root or SELinux bypass.
 
 ## E2 — Proxy AMS/PMS
-- [ ] VActivityManager
-- [ ] VPackageManager
-- [ ] assembleDebug on GitHub Actions
+- [x] VActivityManager
+- [x] VPackageManager
+- [x] assembleDebug on GitHub Actions (run 50376809346)
 
 ## E3 — Multiprocess
 - [ ] Pool :p0..:p3
